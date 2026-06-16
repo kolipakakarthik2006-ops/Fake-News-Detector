@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAKE NEWS DETECTOR | AI-Powered Verification System</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js Library via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <div class="header-wrapper">
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span class="logo-text">Fake News Detector</span>
+                    <span class="logo-tag">v1.1</span>
+                </div>
+                <nav>
+                    <button class="nav-tab active" data-tab="detector-tab">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> Detector
+                    </button>
+                    <button class="nav-tab" data-tab="sandbox-tab">
+                        <i class="fa-solid fa-flask"></i> Data Science Sandbox
+                    </button>
+                    <button class="nav-tab" data-tab="resources-tab">
+                        <i class="fa-solid fa-graduation-cap"></i> Media Literacy
+                    </button>
+                </nav>
+            </header>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="container">
+        <main>
+            
+            <!-- TAB 1: DETECTOR DASHBOARD -->
+            <section id="detector-tab" class="tab-content active">
+                <div class="hero-banner">
+                    <h1>FAKE NEWS DETECTOR</h1>
+                    <p>AI-Powered Fake News Detection and Verification System</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-title">
+                        <i class="fa-solid fa-keyboard"></i> Input News Content
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="article-title">Article Headline (Optional)</label>
+                            <input type="text" id="article-title" placeholder="Paste the news headline to check for clickbait indicators...">
+                        </div>
+                        <div class="form-group">
+                            <label for="quick-preset-select">Load Test Presets</label>
+                            <select id="quick-preset-select">
+                                <option value="">-- Choose a Sample Article --</option>
+                                <option value="0">Credible Science: James Webb Telescope Atmosphere</option>
+                                <option value="1">Fake News Science: NASA Space Rock Collapse</option>
+                                <option value="2">Credible Health: Reading Books Longevity Study</option>
+                                <option value="3">Fake News Health: Tech Mind-Control Supplements</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="article-body">Article Body Text</label>
+                        <textarea id="article-body" placeholder="Paste the full article body text here (at least 20 characters)..."></textarea>
+                        <div class="textarea-footer">
+                            <div class="file-upload-wrapper" style="width: auto;">
+                                <label class="file-upload-label">
+                                    <i class="fa-solid fa-file-import"></i> Upload Text File (.txt)
+                                    <input type="file" id="file-upload" accept=".txt">
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span id="char-count" class="counter-badge">0 chars</span>
+                                <span id="word-count" class="counter-badge">0 words</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="article-domain">Source URL / Domain (Optional)</label>
+                        <input type="text" id="article-domain" placeholder="e.g. reuters.com, infowars.com, apnews.com">
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="clear-btn" class="btn-secondary"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                        <button id="analyze-btn" class="btn-primary"><i class="fa-solid fa-chart-simple"></i> Analyze Content</button>
+                    </div>
+                </div>
+
+                <!-- Analysis Results Section -->
+                <div id="analysis-results" class="results-container">
+                    <div class="glass-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-square-poll-vertical"></i> NLP Credibility Profile
+                        </div>
+                        
+                        <div class="results-grid">
+                            <!-- Left: Score Dial -->
+                            <div class="gauge-panel">
+                                <div class="chart-container-gauge">
+                                    <canvas id="gauge-chart"></canvas>
+                                    <div class="gauge-text-overlay">
+                                        <div id="gauge-score-value" class="gauge-score">0%</div>
+                                    </div>
+                                </div>
+                                <div id="gauge-verdict" class="verdict-text">Highly Credible</div>
+                                
+                                <div class="domain-badge-wrapper">
+                                    <span id="domain-trust-badge" class="domain-badge">Unverified Domain</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Comparative Bar Chart -->
+                            <div>
+                                <h3 style="font-size: 14px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.03em;">Feature Profile vs Averages</h3>
+                                <div class="chart-container-features">
+                                    <canvas id="features-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Heuristics Cards Row -->
+                        <div class="metrics-row">
+                            <div class="metric-card">
+                                <div class="metric-header">
+                                    <span class="metric-label">Readability</span>
+                                    <i class="fa-solid fa-book-open metric-icon"></i>
+                                </div>
+                                <div>
+                                    <div id="stat-readability" class="metric-value">60</div>
+                                    <div id="stat-readability-desc" class="metric-desc">Standard Reading Ease</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card">
+                                <div class="metric-header">
+                                    <span class="metric-label">All-Caps Rate</span>
+                                    <i class="fa-solid fa-font-case metric-icon"><i class="fa-solid fa-a"></i></i>
+                                </div>
+                                <div>
+                                    <div id="stat-caps" class="metric-value">2%</div>
+                                    <div id="stat-caps-desc" class="metric-desc">0 uppercase words</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card">
+                                <div class="metric-header">
+                                    <span class="metric-label">Punctuation</span>
+                                    <i class="fa-solid fa-exclamation metric-icon"></i>
+                                </div>
+                                <div>
+                                    <div id="stat-exclamation" class="metric-value">0</div>
+                                    <div id="stat-exclamation-desc" class="metric-desc">! and ? count</div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card">
+                                <div class="metric-header">
+                                    <span class="metric-label">Sentiment Bias</span>
+                                    <i class="fa-solid fa-face-smile-wink metric-icon"></i>
+                                </div>
+                                <div>
+                                    <div id="stat-sentiment" class="metric-value">Objective</div>
+                                    <div id="stat-sentiment-desc" class="metric-desc">Neutral polarity</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clickbait details -->
+                        <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+                            <h4 style="font-size: 13px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;">Flagged Clickbait Keywords</h4>
+                            <div id="clickbait-keywords" class="keyword-tags-container">
+                                <span class="keyword-tag neutral">None Detected</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+            
+            <!-- TAB 2: DATA SCIENCE SANDBOX -->
+            <section id="sandbox-tab" class="tab-content">
+                <div class="sandbox-header">
+                    <h2>Classification Model Evaluation</h2>
+                    <p>Explore model evaluation statistics based on a training corpus of 100 benchmark articles. Drag the classification threshold slider to see the trade-off between Sensitivity (Recall) and False Positives (ROC Curve) in real time.</p>
+                </div>
+
+                <!-- Model Threshold Controls -->
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>Model Decision Threshold (T)</span>
+                        <span>T = <span id="threshold-value" style="color: var(--primary);">0.50</span></span>
+                    </div>
+                    <p class="slider-desc">If the predicted probability is greater than or equal to T, the article is labeled "Fake News". Raising T makes the detector more strict before flagging news, increasing precision but reducing recall.</p>
+                    <input type="range" id="threshold-slider" min="0.05" max="0.95" step="0.05" value="0.50">
+                </div>
+
+                <!-- Live Evaluation Metrics Row -->
+                <div class="metrics-row" style="margin-bottom: 30px;">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Overall Accuracy</span>
+                            <i class="fa-solid fa-bullseye metric-icon"></i>
+                        </div>
+                        <div>
+                            <div id="metric-accuracy" class="metric-value">0%</div>
+                            <div class="metric-desc">(TP + TN) / Total Samples</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Precision</span>
+                            <i class="fa-solid fa-filter metric-icon"></i>
+                        </div>
+                        <div>
+                            <div id="metric-precision" class="metric-value">0%</div>
+                            <div class="metric-desc">TP / (TP + FP) [Low False Alarms]</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Recall (TPR)</span>
+                            <i class="fa-solid fa-radar metric-icon"></i>
+                        </div>
+                        <div>
+                            <div id="metric-recall" class="metric-value">0%</div>
+                            <div class="metric-desc">TP / (TP + FN) [Catching Fake News]</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">F1-Score</span>
+                            <i class="fa-solid fa-calculator metric-icon"></i>
+                        </div>
+                        <div>
+                            <div id="metric-f1" class="metric-value">0.000</div>
+                            <div class="metric-desc">Harmonic Mean of Precision & Recall</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sandbox Charts & Confusion Matrix Row -->
+                <div class="sandbox-grid">
+                    <!-- Left Column: Confusion Matrix -->
+                    <div class="glass-card confusion-matrix-wrapper">
+                        <h3 style="font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); text-align: center; margin-bottom: 8px;">Confusion Matrix</h3>
+                        <div class="matrix-grid">
+                            <!-- Matrix Header -->
+                            <div></div>
+                            <div class="matrix-header-cell">Pred Fake</div>
+                            <div class="matrix-header-cell">Pred Real</div>
+
+                            <!-- Row 1: Actual Fake -->
+                            <div class="matrix-label-cell">Act Fake</div>
+                            <div class="matrix-cell matrix-tp" title="Actual Fake news correctly predicted as Fake.">
+                                <span id="cm-tp" class="matrix-number">0</span>
+                                <span class="matrix-label-sub">True Pos (TP)</span>
+                            </div>
+                            <div class="matrix-cell matrix-fn" title="Actual Fake news predicted as Real.">
+                                <span id="cm-fn" class="matrix-number">0</span>
+                                <span class="matrix-label-sub">False Neg (FN)</span>
+                            </div>
+
+                            <!-- Row 2: Actual Real -->
+                            <div class="matrix-label-cell">Act Real</div>
+                            <div class="matrix-cell matrix-fp" title="Actual Real news falsely predicted as Fake.">
+                                <span id="cm-fp" class="matrix-number">0</span>
+                                <span class="matrix-label-sub">False Pos (FP)</span>
+                            </div>
+                            <div class="matrix-cell matrix-tn" title="Actual Real news correctly predicted as Real.">
+                                <span id="cm-tn" class="matrix-number">0</span>
+                                <span class="matrix-label-sub">True Neg (TN)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: ROC Curve -->
+                    <div class="glass-card">
+                        <div class="card-title" style="margin-bottom: 12px; font-size: 15px;">
+                            <i class="fa-solid fa-chart-line"></i> Receiver Operating Characteristic (ROC)
+                        </div>
+                        <div class="chart-container-roc">
+                            <canvas id="roc-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Corpus Distribution & Raw Dataset Table -->
+                <div class="sandbox-grid">
+                    <div class="glass-card">
+                        <div class="card-title" style="margin-bottom: 12px; font-size: 15px;">
+                            <i class="fa-solid fa-chart-pie"></i> Corpus Topic Distribution
+                        </div>
+                        <div class="chart-container-donut">
+                            <canvas id="dataset-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div class="card-title" style="margin-bottom: 8px; font-size: 15px;">
+                            <i class="fa-solid fa-database"></i> Training Database View (Slice)
+                        </div>
+                        <div class="dataset-table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Headline</th>
+                                        <th>Topic</th>
+                                        <th>Linguistic Features</th>
+                                        <th>P(Fake)</th>
+                                        <th>Actual</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataset-table-body">
+                                    <!-- Populated by main.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MEDIA LITERACY & RESOURCES -->
+            <section id="resources-tab" class="tab-content">
+                <div class="hero-banner" style="margin-bottom: 30px; padding: 30px 10px;">
+                    <h1>Media Literacy & Fact Checking Guide</h1>
+                    <p>Fake news spreads faster than truth. Arm yourself with critical reading skills, logical verification workflows, and trusted fact-checking services.</p>
+                </div>
+
+                <div class="resources-grid">
+                    <!-- Spotting fake news guide -->
+                    <div class="glass-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-clipboard-list"></i> How to Spot Misinformation
+                        </div>
+                        
+                        <div class="guide-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h4>Check the Source URL</h4>
+                                <p>Look closely at the domain name. Scammers often use domain URLs that copy credible outlets (like adding ".com.co" to reputable brand names) to confuse readers.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h4>Analyze the Title Style</h4>
+                                <p>Clickbait titles rely heavily on hyperbole ("UNBELIEVABLE Miracle!"), ALL CAPS yelling, and multiple exclamation marks. If a headline evokes strong anger or shock immediately, read suspiciously.</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <h4>Verify Author Credentials</h4>
+                                <p>Perform a quick query on the author. Are they a registered journalist? Do they write in a balanced way, or do they only push highly partisan conspiracies?</p>
+                            </div>
+                        </div>
+
+                        <div class="guide-step">
+                            <div class="step-num">4</div>
+                            <div class="step-content">
+                                <h4>Examine the Citations & Evidence</h4>
+                                <p>Credible journalism lists official sources, data studies, or direct quotes. False reports often say "officials say" or reference "secret documents" without verifiable links.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fact-Checking Directory -->
+                    <div class="glass-card">
+                        <div class="card-title">
+                            <i class="fa-solid fa-address-book"></i> Trusted Fact-Checking Services
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Use these independent, non-partisan fact-checking organizations to verify doubtful claims:</p>
+                        
+                        <div class="directory-list">
+                            <div class="directory-item">
+                                <div class="dir-info">
+                                    <h4>FactCheck.org</h4>
+                                    <p>A non-partisan, non-profit project of the Annenberg Public Policy Center monitoring political claims.</p>
+                                </div>
+                                <a href="https://www.factcheck.org" target="_blank" class="dir-link">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+
+                            <div class="directory-item">
+                                <div class="dir-info">
+                                    <h4>Snopes.com</h4>
+                                    <p>One of the oldest and most exhaustive internet fact-checking sites covering urban legends, scams, and rumors.</p>
+                                </div>
+                                <a href="https://www.snopes.com" target="_blank" class="dir-link">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+
+                            <div class="directory-item">
+                                <div class="dir-info">
+                                    <h4>PolitiFact</h4>
+                                    <p>Pulitzer Prize-winning independent service rating political claims on its signature "Truth-O-Meter".</p>
+                                </div>
+                                <a href="https://www.politifact.com" target="_blank" class="dir-link">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+
+                            <div class="directory-item">
+                                <div class="dir-info">
+                                    <h4>Reuters Fact Check</h4>
+                                    <p>Global team verifying media content and online claims with objective journalistic evidence.</p>
+                                </div>
+                                <a href="https://www.reuters.com/fact-check" target="_blank" class="dir-link">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer Details -->
+            <footer>
+                <p>&copy; 2026 FAKE NEWS DETECTOR Project. Developed for Internship Submission.</p>
+                <p style="font-size: 11px; opacity: 0.6;">Built in accordance with coding benchmarks and Data Science project requirements.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Script Loads -->
+    <script src="js/dataset.js"></script>
+    <script src="js/detector.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
